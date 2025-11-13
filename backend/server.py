@@ -9,7 +9,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
 from passlib.context import CryptContext
 import jwt
 import secrets
@@ -69,37 +69,156 @@ class InviteCodeCreate(BaseModel):
     max_uses: int = 1
     expires_hours: int = 168  # 7 days default
 
+class SerialNumberInfo(BaseModel):
+    has_component: bool = False
+    model_type: Optional[str] = None  # "modelo_1" or "modelo_2"
+    serial_number: Optional[str] = None
+
 class Product(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    description: str
-    specifications: Dict[str, Any]
-    price: float
-    category: str
-    stock: int
-    images: List[str] = []
+    
+    # Identificação
+    tag: str
+    num_pavian: str
+    
+    # Datas
+    data_instalacao: Optional[str] = None
+    data_atualizacao: Optional[str] = None
+    data_vencimento_garantia: Optional[str] = None
+    
+    # Modelo e Configuração
+    modelo_pavian: str
+    potencia_pavian_existente: str
+    situacao_proposta: str
+    status_implantacao: str
+    
+    # Localização
+    regiao: str
+    complexo: str
+    latitude: Optional[str] = None
+    longitude: Optional[str] = None
+    config_tipo_montagem: str
+    azimute: Optional[str] = None
+    
+    # Repetidoras
+    repetidora_a_principal: str
+    repetidora_b_redundante: str
+    
+    # Firmware e Configurações
+    firmware_radio: str
+    tipo_melodia: str
+    prioridade_alarmes: str
+    
+    # IDs de Canal
+    id_canal_primario: str
+    id_canal_secundario: str
+    
+    # Rádios
+    serial_radio_primario: str
+    modelo_radio_primario: str
+    serial_radio_secundario: str
+    modelo_radio_secundario: str
+    
+    # Conversores
+    serial_conv_primario: str
+    serial_conv_secundario: str
+    
+    # Placa Mãe
+    firmware_placa_mae: str
+    placa_mae: SerialNumberInfo
+    
+    # Fonte
+    fonte: SerialNumberInfo
+    
+    # Placas de Comunicação
+    placa_comunicacao_primaria: SerialNumberInfo
+    placa_comunicacao_secundaria: SerialNumberInfo
+    
+    # Amplificadores (10 slots)
+    amplificadores: List[SerialNumberInfo] = []
+    
+    # Observações
+    observacoes: Optional[str] = None
+    
+    # Metadata
     created_by: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ProductCreate(BaseModel):
-    name: str
-    description: str
-    specifications: Dict[str, Any]
-    price: float
-    category: str
-    stock: int
-    images: List[str] = []
+    tag: str
+    num_pavian: str
+    data_instalacao: Optional[str] = None
+    data_atualizacao: Optional[str] = None
+    data_vencimento_garantia: Optional[str] = None
+    modelo_pavian: str
+    potencia_pavian_existente: str
+    situacao_proposta: str
+    status_implantacao: str
+    regiao: str
+    complexo: str
+    latitude: Optional[str] = None
+    longitude: Optional[str] = None
+    config_tipo_montagem: str
+    azimute: Optional[str] = None
+    repetidora_a_principal: str
+    repetidora_b_redundante: str
+    firmware_radio: str
+    tipo_melodia: str
+    prioridade_alarmes: str
+    id_canal_primario: str
+    id_canal_secundario: str
+    serial_radio_primario: str
+    modelo_radio_primario: str
+    serial_radio_secundario: str
+    modelo_radio_secundario: str
+    serial_conv_primario: str
+    serial_conv_secundario: str
+    firmware_placa_mae: str
+    placa_mae: SerialNumberInfo
+    fonte: SerialNumberInfo
+    placa_comunicacao_primaria: SerialNumberInfo
+    placa_comunicacao_secundaria: SerialNumberInfo
+    amplificadores: List[SerialNumberInfo] = []
+    observacoes: Optional[str] = None
 
 class ProductUpdate(BaseModel):
-    name: Optional[str] = None
-    description: Optional[str] = None
-    specifications: Optional[Dict[str, Any]] = None
-    price: Optional[float] = None
-    category: Optional[str] = None
-    stock: Optional[int] = None
-    images: Optional[List[str]] = None
+    tag: Optional[str] = None
+    num_pavian: Optional[str] = None
+    data_instalacao: Optional[str] = None
+    data_atualizacao: Optional[str] = None
+    data_vencimento_garantia: Optional[str] = None
+    modelo_pavian: Optional[str] = None
+    potencia_pavian_existente: Optional[str] = None
+    situacao_proposta: Optional[str] = None
+    status_implantacao: Optional[str] = None
+    regiao: Optional[str] = None
+    complexo: Optional[str] = None
+    latitude: Optional[str] = None
+    longitude: Optional[str] = None
+    config_tipo_montagem: Optional[str] = None
+    azimute: Optional[str] = None
+    repetidora_a_principal: Optional[str] = None
+    repetidora_b_redundante: Optional[str] = None
+    firmware_radio: Optional[str] = None
+    tipo_melodia: Optional[str] = None
+    prioridade_alarmes: Optional[str] = None
+    id_canal_primario: Optional[str] = None
+    id_canal_secundario: Optional[str] = None
+    serial_radio_primario: Optional[str] = None
+    modelo_radio_primario: Optional[str] = None
+    serial_radio_secundario: Optional[str] = None
+    modelo_radio_secundario: Optional[str] = None
+    serial_conv_primario: Optional[str] = None
+    serial_conv_secundario: Optional[str] = None
+    firmware_placa_mae: Optional[str] = None
+    placa_mae: Optional[SerialNumberInfo] = None
+    fonte: Optional[SerialNumberInfo] = None
+    placa_comunicacao_primaria: Optional[SerialNumberInfo] = None
+    placa_comunicacao_secundaria: Optional[SerialNumberInfo] = None
+    amplificadores: Optional[List[SerialNumberInfo]] = None
+    observacoes: Optional[str] = None
 
 class AuditLog(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -170,27 +289,22 @@ async def log_audit(entity_type: str, entity_id: str, action: str, changes: Dict
 
 @api_router.post("/auth/register")
 async def register(user_data: UserCreate):
-    # Check if user exists
     existing = await db.users.find_one({"email": user_data.email})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Validate invite code
     invite = await db.invite_codes.find_one({"code": user_data.invite_code}, {"_id": 0})
     if not invite:
         raise HTTPException(status_code=400, detail="Invalid invite code")
     
     invite_obj = InviteCode(**invite)
     
-    # Check expiration
     if invite_obj.expires_at.replace(tzinfo=timezone.utc) < datetime.now(timezone.utc):
         raise HTTPException(status_code=400, detail="Invite code expired")
     
-    # Check usage limit
     if invite_obj.used_count >= invite_obj.max_uses:
         raise HTTPException(status_code=400, detail="Invite code already used")
     
-    # Create user
     user = User(
         email=user_data.email,
         name=user_data.name,
@@ -204,7 +318,6 @@ async def register(user_data: UserCreate):
     
     await db.users.insert_one(user_doc)
     
-    # Update invite code
     await db.invite_codes.update_one(
         {"code": user_data.invite_code},
         {
@@ -245,7 +358,6 @@ async def get_me(current_user: User = Depends(get_current_user)):
 @api_router.get("/users/pending")
 async def get_pending_users(current_user: User = Depends(get_current_user)):
     await require_role(current_user, ["admin"])
-    
     users = await db.users.find({"approved": False}, {"_id": 0, "password_hash": 0}).to_list(1000)
     return users
 
@@ -269,7 +381,6 @@ async def approve_user(user_id: str, current_user: User = Depends(get_current_us
 @api_router.get("/users")
 async def get_all_users(current_user: User = Depends(get_current_user)):
     await require_role(current_user, ["admin"])
-    
     users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
     return users
 
@@ -304,7 +415,6 @@ async def generate_invite_code(code_data: InviteCodeCreate, current_user: User =
 @api_router.get("/invite-codes")
 async def get_invite_codes(current_user: User = Depends(get_current_user)):
     await require_role(current_user, ["admin"])
-    
     codes = await db.invite_codes.find({}, {"_id": 0}).to_list(1000)
     return codes
 
@@ -341,7 +451,7 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     
     await db.products.insert_one(doc)
     
-    await log_audit("product", product.id, "create", product_data.model_dump(), current_user)
+    await log_audit("product", product.id, "create", {"tag": product.tag, "num_pavian": product.num_pavian}, current_user)
     
     return product
 
@@ -388,7 +498,7 @@ async def delete_product(product_id: str, current_user: User = Depends(get_curre
     
     await db.products.delete_one({"id": product_id})
     
-    await log_audit("product", product_id, "delete", {"name": product.get('name')}, current_user)
+    await log_audit("product", product_id, "delete", {"tag": product.get('tag')}, current_user)
     
     return {"message": "Product deleted"}
 
@@ -415,12 +525,10 @@ async def get_audit_logs(
 
 @api_router.post("/init-admin")
 async def initialize_admin():
-    # Check if admin exists
     admin = await db.users.find_one({"role": "admin"})
     if admin:
         raise HTTPException(status_code=400, detail="Admin already exists")
     
-    # Create default admin
     admin_user = User(
         email="admin@system.com",
         name="System Administrator",
@@ -434,7 +542,6 @@ async def initialize_admin():
     
     await db.users.insert_one(admin_doc)
     
-    # Create a sample invite code
     invite = InviteCode(
         created_by=admin_user.id,
         role_assigned="editor",
