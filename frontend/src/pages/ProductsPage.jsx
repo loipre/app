@@ -6,7 +6,7 @@ import Layout from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { Plus, Search, Package, DollarSign, Layers } from 'lucide-react';
+import { Plus, Search, Radio, MapPin, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function ProductsPage() {
@@ -31,7 +31,7 @@ export default function ProductsPage() {
       setProducts(response.data);
       setFilteredProducts(response.data);
     } catch (error) {
-      toast.error('Erro ao carregar produtos');
+      toast.error('Erro ao carregar equipamentos');
     } finally {
       setLoading(false);
     }
@@ -44,18 +44,22 @@ export default function ProductsPage() {
     }
 
     const filtered = products.filter(product =>
-      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description.toLowerCase().includes(searchTerm.toLowerCase())
+      product.tag?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.num_pavian?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.regiao?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.complexo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.modelo_pavian?.toLowerCase().includes(searchTerm.toLowerCase())
     );
     setFilteredProducts(filtered);
   };
 
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
-    }).format(price);
+  const getStatusColor = (status) => {
+    if (!status) return '#666';
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('ativo') || statusLower.includes('operacional')) return '#22c55e';
+    if (statusLower.includes('manuten') || statusLower.includes('pendente')) return '#f59e0b';
+    if (statusLower.includes('inativo') || statusLower.includes('desativado')) return '#ef4444';
+    return '#3b82f6';
   };
 
   return (
@@ -64,8 +68,8 @@ export default function ProductsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold mb-2" style={{ color: '#f4d03f' }}>Produtos</h1>
-            <p className="text-gray-400">Gerencie produtos de alta complexidade</p>
+            <h1 className="text-4xl font-bold mb-2" style={{ color: '#f4d03f' }}>Equipamentos PAVIAN</h1>
+            <p className="text-gray-400">Gerencie os equipamentos do sistema</p>
           </div>
           {(user?.role === 'admin' || user?.role === 'editor') && (
             <Button
@@ -75,7 +79,7 @@ export default function ProductsPage() {
               style={{ background: 'linear-gradient(135deg, #d4af37 0%, #f4d03f 100%)' }}
             >
               <Plus className="w-5 h-5 mr-2" />
-              Novo Produto
+              Novo Equipamento
             </Button>
           )}
         </div>
@@ -87,7 +91,7 @@ export default function ProductsPage() {
             <Input
               data-testid="search-products-input"
               type="text"
-              placeholder="Buscar produtos por nome, categoria ou descrição..."
+              placeholder="Buscar por TAG, N° PAVIAN, Região, Complexo..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-11 bg-black/30 border-gray-700 text-white placeholder:text-gray-500"
@@ -99,13 +103,13 @@ export default function ProductsPage() {
         {loading ? (
           <div className="text-center py-12">
             <div className="shimmer inline-block w-12 h-12 rounded-full"></div>
-            <p className="text-gray-400 mt-4">Carregando produtos...</p>
+            <p className="text-gray-400 mt-4">Carregando equipamentos...</p>
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-12 glass-card" style={{ background: 'rgba(26, 61, 46, 0.1)', borderColor: 'rgba(212, 175, 55, 0.15)' }}>
-            <Package className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+            <Radio className="w-16 h-16 mx-auto mb-4 text-gray-600" />
             <p className="text-gray-400 text-lg">
-              {searchTerm ? 'Nenhum produto encontrado' : 'Nenhum produto cadastrado'}
+              {searchTerm ? 'Nenhum equipamento encontrado' : 'Nenhum equipamento cadastrado'}
             </p>
           </div>
         ) : (
@@ -123,36 +127,48 @@ export default function ProductsPage() {
                     <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{
                       background: 'linear-gradient(135deg, #2d5f46 0%, #3a7558 100%)'
                     }}>
-                      <Package className="w-6 h-6" style={{ color: '#f4d03f' }} />
+                      <Radio className="w-6 h-6" style={{ color: '#f4d03f' }} />
                     </div>
-                    <div className="px-3 py-1 rounded-full text-xs font-medium" style={{
-                      background: 'rgba(212, 175, 55, 0.2)',
-                      color: '#d4af37'
-                    }}>
-                      {product.category}
+                    <div
+                      className="px-3 py-1 rounded-full text-xs font-semibold"
+                      style={{
+                        background: `${getStatusColor(product.status_implantacao)}20`,
+                        color: getStatusColor(product.status_implantacao)
+                      }}
+                    >
+                      {product.status_implantacao || 'N/A'}
                     </div>
                   </div>
 
                   <h3 className="text-xl font-semibold mb-2 group-hover:text-yellow-400 transition-colors" style={{ color: '#e0e0e0' }}>
-                    {product.name}
+                    TAG: {product.tag}
                   </h3>
                   
-                  <p className="text-gray-400 text-sm mb-4 line-clamp-2">
-                    {product.description}
-                  </p>
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="text-gray-500">N° PAVIAN:</span>
+                      <span className="font-semibold" style={{ color: '#d4af37' }}>{product.num_pavian}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="text-gray-500">Modelo:</span>
+                      <span className="text-gray-300">{product.modelo_pavian}</span>
+                    </div>
+                  </div>
 
                   <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: 'rgba(212, 175, 55, 0.15)' }}>
                     <div className="flex items-center gap-2">
-                      <DollarSign className="w-4 h-4" style={{ color: '#d4af37' }} />
-                      <span className="font-bold" style={{ color: '#f4d03f' }}>
-                        {formatPrice(product.price)}
-                      </span>
+                      <MapPin className="w-4 h-4" style={{ color: '#d4af37' }} />
+                      <div>
+                        <p className="text-xs text-gray-500">Região</p>
+                        <p className="text-sm font-medium text-gray-300">{product.regiao}</p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-gray-500" />
-                      <span className="text-sm text-gray-500">
-                        Estoque: {product.stock}
-                      </span>
+                      <AlertCircle className="w-4 h-4 text-gray-500" />
+                      <div>
+                        <p className="text-xs text-gray-500">Complexo</p>
+                        <p className="text-sm font-medium text-gray-300">{product.complexo}</p>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
